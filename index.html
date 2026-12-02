@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cricket Nine Two</title>
+<style>
+:root{--bg:#07111d;--panel:#101f30;--panel2:#162a3e;--line:#29445d;--blue:#398bff;--cyan:#56d8e8;--gold:#ffc857;--green:#39d98a;--red:#ff657a;--muted:#9db1c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#153451 0,#07111d 58%);color:#f3f7fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:18px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1100px;margin:auto}
+.logo{font-weight:900;letter-spacing:1.5px;font-size:20px}.logo span{color:var(--cyan)}.tag{font-size:11px;color:var(--muted);letter-spacing:2px}
+main{max-width:1100px;margin:auto;padding:8px 14px 35px}.screen{display:none}.screen.active{display:block}
+.panel{background:linear-gradient(145deg,rgba(22,42,62,.96),rgba(12,26,41,.96));border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0003}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,5vw,40px);margin-bottom:6px}h2{font-size:20px;margin-bottom:12px}h3{font-size:15px;margin-bottom:8px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.team{padding:13px;border:1px solid var(--line);border-radius:13px;background:#0c1b2b;color:white;text-align:left;cursor:pointer}.team.selected{border:2px solid var(--cyan);background:#12314a}.flag{font-size:25px;display:block;margin-bottom:6px}.team strong{display:block}.team small{color:var(--muted)}
+button,select{font:inherit}button{border:0;border-radius:12px;padding:12px 15px;background:var(--blue);color:white;font-weight:750;cursor:pointer}button.secondary{background:#20364b;border:1px solid var(--line)}button.gold{background:var(--gold);color:#15202c}button:disabled{opacity:.4;cursor:not-allowed}
+select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0a1928;color:white}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pill{display:inline-block;background:#19334a;border:1px solid #31516b;border-radius:30px;padding:5px 10px;font-size:12px;color:#c8e8ff}
+.scoreboard{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.score{font-size:clamp(30px,7vw,48px);font-weight:900;letter-spacing:1px}.overs{font-size:15px;color:var(--muted)}
+.pitch{height:220px;border-radius:15px;position:relative;overflow:hidden;background:linear-gradient(90deg,#15533f,#24744f 50%,#15533f);border:2px solid #357e5c;margin:12px 0}
+.pitch:before{content:"";position:absolute;left:10%;right:10%;top:0;bottom:0;border-left:2px solid #ffffff30;border-right:2px solid #ffffff30}
+.strip{position:absolute;width:68px;height:150px;left:50%;top:35px;transform:translateX(-50%);background:#c4a477;border:2px solid #e1c69c;border-radius:5px}
+.crease{position:absolute;left:calc(50% - 47px);width:94px;height:2px;background:#fff;z-index:2}.crease.a{top:62px}.crease.b{bottom:62px}
+.batsman{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);font-size:34px;z-index:3}.bowler{position:absolute;left:50%;top:35px;transform:translateX(-50%);font-size:28px;z-index:3}
+.ball{position:absolute;left:50%;top:48%;font-size:18px;z-index:4;display:none;filter:drop-shadow(0 0 5px white)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.joy{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,44px);gap:4px;justify-content:center;align-content:center}
+.joy button{padding:4px;background:#203d56;border:1px solid #47708d;font-size:18px}
+.joy .empty{visibility:hidden}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.shots button{padding:10px 5px;font-size:13px}
+.meter{height:12px;background:#263d50;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red))}
+.log{max-height:130px;overflow:auto;font-size:13px;color:#d7e6f2}.log div{padding:5px 0;border-bottom:1px solid #ffffff12}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid #ffffff18}th{color:var(--muted)}
+.player{display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #ffffff14}.rating{color:var(--gold);font-weight:800}
+.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#392f1a55;border-radius:5px;font-size:12px;color:#f2dca8}
+footer{text-align:center;color:#71879c;font-size:11px;padding:15px}
+@media(max-width:600px){header{padding:14px}.split{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.pitch{height:190px}.joy{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px)}.shots{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">CRICKET <span>NINE TWO</span></div><div class="tag">INTERNATIONAL CRICKET • BROWSER EDITION</div></div><span class="pill">BUILD 0.1</span></header>
+<main>
+<section id="home" class="screen active">
+ <div class="panel">
+  <div class="pill">YOUR FIRST PLAYABLE CRICKET GAME</div>
+  <h1>Take the field.</h1>
+  <p class="muted">Pick your nation, choose your match length and play with directional batting controls.</p>
+  <div class="row"><button onclick="show('setup')">Start a match</button><button class="secondary" onclick="show('squads')">Explore teams & players</button></div>
+ </div>
+ <div class="panel">
+  <h2>Game features</h2><div class="grid">
+   <div><strong>🏏 Batting controls</strong><p class="small">Directional input, timing and shot selection.</p></div>
+   <div><strong>🎯 Bowling controls</strong><p class="small">Choose line, length and delivery type.</p></div>
+   <div><strong>📊 Player abilities</strong><p class="small">Custom batting, pace, spin and fielding ratings.</p></div>
+   <div><strong>🏆 Match formats</strong><p class="small">5-over quick match or 20-over T20.</p></div>
+  </div>
+ </div>
+ <div class="notice">Squads are reference snapshots from official 2026 announcements, not a live squad feed. Game ratings are original gameplay values, not official RC24 ratings. Recent-score examples are shown only where verified.</div>
+</section>
+<section id="setup" class="screen">
+ <div class="panel"><h2>Match setup</h2>
+  <div class="split"><div><label class="small">YOUR TEAM</label><select id="teamA"></select></div><div><label class="small">OPPONENT</label><select id="teamB"></select></div></div>
+  <div class="split" style="margin-top:12px"><div><label class="small">MATCH LENGTH</label><select id="overs"><option value="5">5 overs</option><option value="20">20 overs</option></select></div><div><label class="small">DIFFICULTY</label><select id="difficulty"><option value="normal">Normal</option><option value="easy">Easy</option><option value="hard">Hard</option></select></div></div>
+  <p class="small" style="margin-top:12px">Each side has 11 players. This first version uses an automatic playing XI from the selected squad.</p>
+  <div class="row"><button onclick="startMatch()">Continue to toss</button><button class="secondary" onclick="show('home')">Back</button></div>
+ </div>
+</section>
+<section id="toss" class="screen">
+ <div class="panel"><h2 id="tossTitle">The toss</h2><p id="tossText" class="muted"></p><div class="row"><button onclick="chooseToss('bat')">Bat first</button><button class="secondary" onclick="chooseToss('bowl')">Bowl first</button></div></div>
+</section>
+<section id="game" class="screen">
+ <div class="panel">
+  <div class="scoreboard"><div><div class="small" id="batTeamName">BATTING</div><div class="score" id="score">0/0</div><div class="overs" id="overText">0.0 overs</div></div><div style="text-align:right"><div class="small">TARGET</div><div style="font-size:25px;font-weight:850" id="target">—</div><div class="pill" id="inningsLabel">1st innings</div></div></div>
+  <div class="pitch"><div class="strip"></div><div class="crease a"></div><div class="crease b"></div><div class="bowler">🏃</div><div class="batsman">🏏</div><div class="ball" id="ball">🔴</div></div>
+  <div class="row"><span class="pill" id="striker">Striker: —</span><span class="pill" id="bowlerName">Bowler: —</span></div>
+  <div style="margin:12px 0"><div class="row" style="justify-content:space-between"><span class="small">SHOT TIMING</span><strong id="timingLabel">Ready</strong></div><div class="meter"><span id="timingMeter"></span></div></div>
+  <div id="batControls">
+   <h3>Batting joystick</h3>
+   <div class="controls">
+    <div class="joy">
+     <button class="empty"> </button><button onclick="setDirection('straight')">↑</button><button class="empty"> </button>
+     <button onclick="setDirection('off')">←</button><button onclick="setDirection('straight')">●</button><button onclick="setDirection('leg')">→</button>
+     <button class="empty"> </button><button onclick="setDirection('back')">↓</button><button class="empty"> </button>
+    </div>
+    <div class="shots">
+     <button class="secondary" onclick="playShot('defend')">🛡 Defend</button><button onclick="playShot('drive')">Drive</button>
+     <button onclick="playShot('sweep')">Sweep</button><button class="gold" onclick="playShot('loft')">Loft</button>
+     <button class="secondary" onclick="playShot('pull')">Pull / Hook</button><button class="secondary" onclick="playShot('cut')">Cut</button>
+    </div>
+   </div>
+   <p class="small">Choose a direction, then choose a shot. Timing and player ability influence the result.</p>
+  </div>
+  <div id="bowlControls" style="display:none">
+   <h3>Bowling controls</h3><div class="split">
+    <div><label class="small">LINE</label><select id="line"><option value="off">Outside off</option><option value="middle">Middle & leg</option><option value="leg">Leg side</option></select></div>
+    <div><label class="small">LENGTH</label><select id="length"><option value="good">Good length</option><option value="yorker">Yorker</option><option value="short">Short ball</option><option value="full">Full</option></select></div>
+   </div>
+   <div class="row" style="margin-top:10px"><button onclick="bowlBall('pace')">⚡ Fast / Pace</button><button class="secondary" onclick="bowlBall('spin')">🌀 Spin</button></div>
+  </div>
+  <div class="log" id="commentary" style="margin-top:12px"><div>Welcome to Cricket Nine Two.</div></div>
+ </div>
+ <div class="panel"><h3>Current innings</h3><div id="battingCard"></div></div>
+</section>
+<section id="result" class="screen">
+ <div class="panel"><div class="pill">MATCH COMPLETE</div><h1 id="resultTitle">Result</h1><p id="resultText" class="muted"></p><div id="resultCard"></div><div class="row"><button onclick="show('setup')">Play again</button><button class="secondary" onclick="show('home')">Home</button></div></div>
+</section>
+<section id="squads" class="screen">
+ <div class="panel"><h2>International teams & player profiles</h2><label class="small">SELECT TEAM</label><select id="squadSelect" onchange="renderSquad()"></select><div id="squadList" style="margin-top:12px"></div></div>
+</section>
+</main>
+<footer>CRICKET NINE TWO • Independent fan-made learning project • Not affiliated with WCC or Real Cricket</footer>
+<script>
+const squads={
+"India":{flag:"🇮🇳",players:["Suryakumar Yadav","Abhishek Sharma","Tilak Varma","Sanju Samson","Shivam Dube","Ishan Kishan","Hardik Pandya","Arshdeep Singh","Jasprit Bumrah","Harshit Rana","Varun Chakaravarthy","Kuldeep Yadav","Axar Patel","Washington Sundar","Rinku Singh"]},
+"Pakistan":{flag:"🇵🇰",players:["Salman Agha","Abrar Ahmed","Babar Azam","Faheem Ashraf","Fakhar Zaman","Khawaja Nafay","Mohammad Nawaz","Salman Mirza","Naseem Shah","Sahibzada Farhan","Saim Ayub","Shaheen Afridi","Shadab Khan","Usman Khan","Usman Tariq"]},
+"Australia":{flag:"🇦🇺",players:["Mitchell Marsh","Xavier Bartlett","Cooper Connolly","Tim David","Ben Dwarshuis","Cameron Green","Nathan Ellis","Travis Head","Josh Inglis","Matthew Kuhnemann","Glenn Maxwell","Matthew Renshaw","Marcus Stoinis","Adam Zampa","Steve Smith"]},
+"England":{flag:"🏴",players:["Harry Brook","Rehan Ahmed","Jofra Archer","Tom Banton","Jacob Bethell","Jos Buttler","Sam Curran","Liam Dawson","Ben Duckett","Will Jacks","Jamie Overton","Adil Rashid","Phil Salt","Josh Tongue","Luke Wood"]},
+"South Africa":{flag:"🇿🇦",players:["Aiden Markram","Corbin Bosch","Dewald Brevis","Quinton de Kock","Marco Jansen","George Linde","Keshav Maharaj","Kwena Maphaka","David Miller","Lungi Ngidi","Anrich Nortje","Kagiso Rabada","Ryan Rickelton","Jason Smith","Tristan Stubbs"]},
+"New Zealand":{flag:"🇳🇿",players:["Mitchell Santner","Finn Allen","Mark Chapman","Devon Conway","Jacob Duffy","Lockie Ferguson","Matt Henry","Kyle Jamieson","Daryl Mitchell","James Neesham","Glenn Phillips","Rachin Ravindra","Tim Seifert","Ish Sodhi","Cole McConchie"]},
+"Sri Lanka":{flag:"🇱🇰",players:["Dasun Shanaka","Pathum Nissanka","Kamil Mishara","Kusal Mendis","Kamindu Mendis","Kusal Perera","Charith Asalanka","Janith Liyanage","Pavan Rathnayake","Dushan Hemantha","Dunith Wellalage","Maheesh Theekshana","Dushmantha Chameera","Matheesha Pathirana","Eshan Malinga"]},
+"Bangladesh":{flag:"🇧🇩",players:["Litton Das","Towhid Hridoy","Tanzid Hasan","Parvez Hossain Emon","Saif Hassan","Yasir Ali","Shamim Hossain","Ariful Islam","Mahedi Hasan","Nasum Ahmed","Rishad Hossain","Ripon Mondol","Taskin Ahmed","Mustafizur Rahman","Shoriful Islam"]},
+"Afghanistan":{flag:"🇦🇫",players:["Rashid Khan","Noor Ahmad","Abdullah Ahmadzai","Sediqullah Atal","Fazalhaq Farooqi","Rahmanullah Gurbaz","Mohammad Ishaq Rahimi","Shahidullah Kamal","Mohammad Nabi","Gulbadin Naib","Azmatullah Omarzai","Mujeeb Ur Rahman","Darwish Rasooli","Ibrahim Zadran","Zia Ur Rahman Sharifi"]},
+"West Indies":{flag:"🌴",players:["Shai Hope","Shimron Hetmyer","Johnson Charles","Roston Chase","Matthew Forde","Jason Holder","Akeal Hosein","Shamar Joseph","Brandon King","Gudakesh Motie","Rovman Powell","Sherfane Rutherford","Quentin Sampson","Jayden Seales","Romario Shepherd"]}
+};
+const recent={
+"Sahibzada Farhan":"73 (41) vs USA, T20 WC 2026",
+"Babar Azam":"46 vs USA, T20 WC 2026",
+"Shadab Khan":"30 (12) vs USA, T20 WC 2026",
+"Tim Seifert":"89* (42) vs UAE, T20 WC 2026",
+"Finn Allen":"84* (50) vs UAE, T20 WC 2026",
+"Mitchell Santner":"47 (26) vs Sri Lanka, T20 WC 2026",
+"Rachin Ravindra":"32 & 4/27 vs Sri Lanka, T20 WC 2026",
+"Sanju Samson":"89 in T20 WC 2026 final",
+"Abhishek Sharma":"18-ball fifty in T20 WC 2026 final",
+"Towhid Hridoy":"285 runs in last 10 T20Is (reported 1 Dec 2026)"
+};
+const roles={};
+function roleOf(n){
+ if(/Bumrah|Arshdeep|Rana|Shah|Afridi|Naseem|Taskin|Mustafizur|Shoriful|Rabada|Ngidi|Nortje|Jansen|Archer|Wood|Tongue|Ferguson|Henry|Duffy|Jamieson|Pathirana|Chameera|Farooqi|Mujeeb|Noor|Rashid|Zampa|Ellis|Bartlett|Dwarshuis|Hosein|Joseph|Seales|Motie|Theekshana|Rashid|Ahmed|Mondol/.test(n)) return "Bowler";
+ if(/Hardik|Jadeja|Dube|Sundar|Axar|Shadab|Nawaz|Faheem|Stoinis|Maxwell|Green|Curran|Jacks|Bethell|Santner|Neesham|Ravindra|Nabi|Naib|Omarzai|Holder|Shepherd|Chase|Mahedi|Rishad|Hridoy|Shamim/.test(n)) return "All-rounder";
+ if(/Samson|Ishan|Inglis|Buttler|Salt|de Kock|Conway|Seifert|Mendis|Perera|Gurbaz|Hope|Charles|Litton|Emon|Rickelton/.test(n)) return "Wicketkeeper";
+ return "Batter";
+}
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+function stats(n){let h=hash(n);let role=roleOf(n);let bat=role==="Bowler"?58+(h%17):70+(h%25);let bowl=role==="Batter"?25+(h%22):role==="All-rounder"?60+(h%23):75+(h%22);return {role,bat,bowl,power:55+(h*3%43),timing:58+(h*7%40),field:60+(h*11%38)}}
+function fillSelects(){let a=document.getElementById("teamA"),b=document.getElementById("teamB"),s=document.getElementById("squadSelect");Object.keys(squads).forEach((t,i)=>{[a,b,s].forEach(x=>{let o=document.createElement("option");o.value=t;o.textContent=squads[t].flag+" "+t;x.appendChild(o)})});b.value="Australia";renderSquad()}
+fillSelects();
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function renderSquad(){let t=document.getElementById("squadSelect").value;let box=document.getElementById("squadList");box.innerHTML="<h3>"+squads[t].flag+" "+t+" • 15-player reference squad</h3>";squads[t].players.forEach((n,i)=>{let st=stats(n);box.innerHTML+=`<div class="player"><div><strong>${i+1}. ${n}</strong><div class="small">${st.role} • BAT ${st.bat} • BOWL ${st.bowl} • FIELD ${st.field}</div><div class="small">${recent[n]||"No verified recent score loaded in this starter build"}</div></div><span class="rating">${Math.round((st.bat+st.bowl+st.field)/3)}</span></div>`})}
+let G={};
+function startMatch(){let a=teamA.value,b=teamB.value;if(a===b){alert("Choose two different teams.");return}G={a,b,overs:+document.getElementById("overs").value,difficulty:difficulty.value,innings:1,bat:a,bowl:b,runs:0,wkts:0,balls:0,target:null,batIdx:0,batters:[],direction:"straight",log:[],firstScore:null};document.getElementById("tossTitle").textContent="The toss";document.getElementById("tossText").textContent="A virtual toss has taken place. "+(Math.random()>.5?a:b)+" won the toss. Choose whether "+a+" should bat or bowl first.";G.tossWinner=Math.random()>.5?a:b;show("toss")}
+function chooseToss(choice){let userBat=choice==="bat";if(G.tossWinner!==G.a)userBat=!userBat;G.bat=userBat?G.a:G.b;G.bowl=userBat?G.b:G.a;setupInnings();show("game");render()}
+function setupInnings(){G.runs=0;G.wkts=0;G.balls=0;G.batIdx=0;G.batters=[];G.bowlerIdx=0;G.batXI=squads[G.bat].players.slice(0,11);G.bowlXI=squads[G.bowl].players.filter(n=>stats(n).bowl>55).slice(0,6);if(G.bowlXI.length<1)G.bowlXI=[squads[G.bowl].players[0]];G.batters=G.batXI.map(n=>({name:n,r:0,b:0,f:0,s:0,out:false}));G.striker=0;G.non=1;G.log=[];addLog(G.bat+" batting. "+G.overs+" overs per innings.");}
+function addLog(s){G.log.unshift(s);G.log=G.log.slice(0,12)}
+function currentBatter(){return G.batters[G.striker]||G.batters[0]}
+function render(){let over=Math.floor(G.balls/6)+"."+(G.balls%6);document.getElementById("batTeamName").textContent=squads[G.bat].flag+" "+G.bat;document.getElementById("score").textContent=G.runs+"/"+G.wkts;document.getElementById("overText").textContent=over+" overs • "+(G.overs*6-G.balls)+" balls left";document.getElementById("target").textContent=G.target??"—";document.getElementById("inningsLabel").textContent=G.innings===1?"1st innings":"2nd innings";document.getElementById("striker").textContent="Striker: "+(currentBatter()?.name||"—");document.getElementById("bowlerName").textContent="Bowler: "+G.bowlXI[G.bowlerIdx%G.bowlXI.length];document.getElementById("batControls").style.display=G.bat===G.a?"block":"none";document.getElementById("bowlControls").style.display=G.bat===G.a?"none":"block";document.getElementById("commentary").innerHTML=G.log.map(x=>"<div>"+x+"</div>").join("");document.getElementById("battingCard").innerHTML="<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>"+G.batters.filter(x=>x.b>0||x.out).map(x=>`<tr><td>${x.name}${x.out?" (out)":""}</td><td>${x.r}</td><td>${x.b}</td><td>${x.f}</td><td>${x.s}</td></tr>`).join("")+"</table>";}
+function setDirection(d){G.direction=d;document.getElementById("timingLabel").textContent="Direction: "+d}
+function playShot(type){if(G.bat!==G.a)return;let p=currentBatter(),st=stats(p.name),difficulty={easy:.10,normal:0,hard:-.09}[G.difficulty];let directionBonus=G.direction==="straight"?.05:0;let risk={defend:-.12,drive:0,sweep:-.01,loft:-.12,pull:-.04,cut:0}[type];let quality=Math.random()+st.timing/400+directionBonus+risk+difficulty;let r;
+ if(quality<.24){r=Math.random()<.55?"W":0}else if(quality<.43){r=[0,1,1,2][Math.floor(Math.random()*4)]}else if(quality<.69){r=[1,2,2,3,4][Math.floor(Math.random()*5)]}else if(quality<.87){r=[2,3,4,4,6][Math.floor(Math.random()*5)]}else{r=type==="loft"||type==="pull"?6:4}
+ if(type==="defend"&&Math.random()<.3)r=0;if(type==="loft"&&Math.random()<.12)r="W";resolveBall(r,p,type)}
+function bowlBall(kind){if(G.bat===G.a)return;let line=document.getElementById("line").value,len=document.getElementById("length").value,bowler=G.bowlXI[G.bowlerIdx%G.bowlXI.length],st=stats(bowler),chance=Math.random()+st.bowl/400+(kind==="spin"?.04:0)+(len==="yorker"?.07:0);let r;if(chance>.98)r="W";else if(chance>.78)r=[0,1,1,2][Math.floor(Math.random()*4)];else if(chance>.52)r=[1,2,3,4][Math.floor(Math.random()*4)];else r=Math.random()<.5?0:4;if(line==="leg"&&Math.random()<.08)r=1;resolveBall(r,currentBatter(),"AI "+kind)}
+function resolveBall(r,p,shot){G.balls++;p.b++;if(r==="W"){G.wkts++;p.out=true;addLog("WICKET! "+p.name+" is dismissed. ("+shot+")");if(G.wkts>=10){endInnings();return}G.striker=Math.min(G.wkts+1,10)}else{G.runs+=r;p.r+=r;if(r===4)p.f++;if(r===6)p.s++;addLog(r===0?"Dot ball.":r+" run"+(r===1?"":"s")+". "+p.name+" played "+shot+".");if(r%2===1){let x=G.striker;G.striker=G.non;G.non=x}}
+ if(G.balls%6===0){let x=G.striker;G.striker=G.non;G.non=x;G.bowlerIdx++}
+ if(G.innings===2&&G.runs>=G.target){finishMatch();return}
+ if(G.balls>=G.overs*6||G.wkts>=10){endInnings();return}
+ render()}
+function endInnings(){if(G.innings===1){G.firstScore=G.runs;let oldBat=G.bat;G.bat=G.bowl;G.bowl=oldBat;G.innings=2;G.target=G.firstScore+1;setupInnings();addLog("Innings break. Target: "+G.target);render()}else finishMatch()}
+function finishMatch(){let winner=G.runs>=G.target?G.bat:(G.firstScore>G.runs?G.bowl:"Match tied");document.getElementById("resultTitle").textContent=winner==="Match tied"?"Match tied":winner+" win!";document.getElementById("resultText").textContent=G.firstScore+" in the first innings. "+G.runs+"/"+G.wkts+" in the chase. "+(G.runs>=G.target?"Target chased successfully.":"Chase unsuccessful.");document.getElementById("resultCard").innerHTML=`<p class="pill">${G.overs}-over match</p><h2>${G.a}: ${G.bat===G.a?G.runs+"/"+G.wkts:G.firstScore??"—"}</h2><h2>${G.b}: ${G.bat===G.b?G.runs+"/"+G.wkts:G.firstScore??"—"}</h2>`;show("result")}
+</script>
+</body>
+</html>
